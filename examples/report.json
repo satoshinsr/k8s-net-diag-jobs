@@ -1,0 +1,66 @@
+{
+  "generated": "2026-12-24T15:02:58Z",
+  "summary": {
+    "pass": 7,
+    "warn": 0,
+    "fail": 0
+  },
+  "checks": [
+    {
+      "name": "Cluster DNS answers",
+      "type": "dns",
+      "target": "kubernetes.default.svc.cluster.local",
+      "status": "pass",
+      "detail": "resolved to <ip-1>",
+      "ms": 101
+    },
+    {
+      "name": "Service name resolves",
+      "type": "dns",
+      "target": "diag-target.net-diag.svc.cluster.local",
+      "status": "pass",
+      "detail": "resolved to <ip-2>",
+      "ms": 4
+    },
+    {
+      "name": "Unknown name does not resolve",
+      "type": "dns",
+      "target": "no-such-service.net-diag.svc.cluster.local",
+      "status": "pass",
+      "detail": "name did not resolve (failure expected)",
+      "ms": 4
+    },
+    {
+      "name": "Pod to service over TCP",
+      "type": "tcp",
+      "target": "diag-target:8080",
+      "status": "pass",
+      "detail": "connected",
+      "ms": 2
+    },
+    {
+      "name": "Pod to service over HTTP",
+      "type": "http",
+      "target": "diag-target:8080",
+      "status": "pass",
+      "detail": "HTTP 200, expected 200",
+      "ms": 3
+    },
+    {
+      "name": "Undeclared port is closed",
+      "type": "tcp",
+      "target": "diag-target:9090",
+      "status": "pass",
+      "detail": "timed out (failure expected)",
+      "ms": 3004
+    },
+    {
+      "name": "API server certificate",
+      "type": "tls",
+      "target": "kubernetes.default.svc:443",
+      "status": "pass",
+      "detail": "expires 2027-12-24, 364 days left",
+      "ms": 95
+    }
+  ]
+}

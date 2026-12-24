@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: net-diag-checks
+data:
+  checks.json: |
+    {
+      "checks": [
+        {"name": "Cluster DNS answers", "type": "dns", "host": "kubernetes.default.svc.cluster.local"},
+        {"name": "Service name resolves", "type": "dns", "host": "diag-target.net-diag.svc.cluster.local"},
+        {"name": "Unknown name does not resolve", "type": "dns", "host": "no-such-service.net-diag.svc.cluster.local", "expect": "fail"},
+        {"name": "Pod to service over TCP", "type": "tcp", "host": "diag-target", "port": 8080},
+        {"name": "Pod to service over HTTP", "type": "http", "host": "diag-target", "port": 8080},
+        {"name": "Undeclared port is closed", "type": "tcp", "host": "diag-target", "port": 9090, "expect": "fail", "timeout": 3},
+        {"name": "API server certificate", "type": "tls", "host": "kubernetes.default.svc", "ca_file": "/etc/cluster-ca/ca.crt"}
+      ]
+    }

@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "k8s-net-diag-jobs"
+description = "DNS, TCP, HTTP and TLS checks that run as Kubernetes Jobs"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = ["PyYAML>=6"]
+dynamic = ["version"]
+
+[tool.setuptools]
+packages = ["diagops"]
+
+[tool.setuptools.dynamic]
+version = { attr = "diagops.__version__" }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = [".", "app"]

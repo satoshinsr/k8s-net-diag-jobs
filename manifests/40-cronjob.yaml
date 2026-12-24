@@ -1,0 +1,60 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: net-diag
+spec:
+  schedule: "*/15 * * * *"
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 120
+  successfulJobsHistoryLimit: 2
+  failedJobsHistoryLimit: 2
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      activeDeadlineSeconds: 120
+      ttlSecondsAfterFinished: 3600
+      template:
+        metadata:
+          labels:
+            app: net-diag
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            runAsGroup: 10001
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: net-diag
+              image: k8s-net-diag:0.1.0
+              imagePullPolicy: Never
+              args: [/etc/net-diag/checks.json]
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: [ALL]
+              resources:
+                requests:
+                  cpu: 20m
+                  memory: 32Mi
+                limits:
+                  cpu: 250m
+                  memory: 64Mi
+              volumeMounts:
+                - name: checks
+                  mountPath: /etc/net-diag
+                  readOnly: true
+                - name: cluster-ca
+                  mountPath: /etc/cluster-ca
+                  readOnly: true
+          volumes:
+            - name: checks
+              configMap:
+                name: net-diag-checks
+            # Kubernetes puts this ConfigMap in every namespace. It holds the public CA certificate.
+            - name: cluster-ca
+              configMap:
+                name: kube-root-ca.crt
